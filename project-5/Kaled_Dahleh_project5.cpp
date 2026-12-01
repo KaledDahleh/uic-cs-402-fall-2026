@@ -190,9 +190,84 @@ pair<int, vector<int>> light_post_problem(int n, const vector<Edge>& edges, cons
  *    not the lexicographically smallest one.
  */
 
+
+// my helper
+vector<int> smallest_subset_sum_helper(unsigned int index, unsigned int total_sum, unsigned int n, unsigned int t, const vector<pair<unsigned int, string>>& values, map<pair<unsigned int, unsigned int>, vector<int>>& dp) {
+
+    // reached target
+    if (total_sum == t) {
+        return {-1};
+    }
+    // dead end
+    else if (index == n || total_sum > t) {
+        return {};
+    }
+
+    // check memo
+    pair<unsigned int, unsigned int> key = {index, total_sum};
+    if (dp.count(key)) {
+        return dp[key];
+    }
+
+    // take or skip
+    vector<int> take = smallest_subset_sum_helper(index + 1, total_sum + values[index].first, n, t, values, dp);
+    vector<int> skip = smallest_subset_sum_helper(index + 1, total_sum, n, t, values, dp);
+    vector<int> result;
+
+    // both work, keep shorter (ties go to take)
+    if (!take.empty() && !skip.empty()) {
+        if (take.size() < skip.size()) {
+            take.insert(take.begin(), index);
+            result = take;
+        }
+        else {
+            result = skip;
+        }
+    }
+    // only take works
+    else if (!take.empty()) {
+        take.insert(take.begin(), index);
+        result = take;
+    }
+    // only skip works
+    else if (!skip.empty()) {
+        result = skip;
+    }
+
+    // save and return
+    return dp[key] = result;
+    
+}
+
+
 // Do not modify this function signature
 vector<pair<unsigned int,string>> smallest_subset_sum(unsigned int n, unsigned int t, const vector<pair<unsigned int, string>>& values) {
+    map<pair<unsigned int, unsigned int>, vector<int>> dp;
+    vector<int> idx = smallest_subset_sum_helper(0, 0, n, t, values, dp);
+
+    vector<pair<unsigned int,string>> out;
+    for (int i = 0; i + 1 < (int)idx.size(); i++) out.push_back(values[idx[i]]);
+    return out;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Tree Optimization (Trees + Dynamic Programming)
  *

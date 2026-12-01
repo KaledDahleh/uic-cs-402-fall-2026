@@ -4,6 +4,10 @@
 #include <vector>
 #include <string>
 
+// for my helpers
+#include <map>
+// for my helpers ^^
+
 using namespace std;
 
 struct TreeNode {
@@ -23,7 +27,9 @@ inline float latency(TreeNode* v) {
     return max(latency(v->left_child), latency(v->right_child))+v->delay;
 }
 
-
+// my helpers ------------------------------------------------------------------------------------------------------
+vector<int> smallest_subset_sum_helper(unsigned int index, unsigned int total_sum, unsigned int n, unsigned int t, const vector<pair<unsigned int, string>>& values, map<pair<unsigned int, unsigned int>, vector<int>>& dp);
+// -----------------------------------------------------------------------------------------------------------------
 
 pair<int, vector<int>> light_post_problem(int n, const vector<Edge>& edges, const vector<int>& costs);
 vector<pair<unsigned int,string>> smallest_subset_sum(unsigned int n, unsigned int t, const vector<pair<unsigned int, string>>& values);

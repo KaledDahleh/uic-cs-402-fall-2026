@@ -3,7 +3,7 @@
 
 
 // be sure to change FIRSTNAME and LASTNAME with your own first and last name
-#include "Firstname_Lastname_project5.h"
+#include "Kaled_Dahleh_project5.h"
 
 using namespace std;
 
@@ -12,7 +12,7 @@ using namespace std;
  * INSTRUCTIONS *
  ****************
  *
- * - Replace all instances of "Firstname_Lastname" with your firstname and
+ * - Replace all instances of "Kaled_Dahleh" with your firstname and
  *   your last name. This include the .h and .cpp files, along with the
  *   header guards at the top of the .h file.
  *

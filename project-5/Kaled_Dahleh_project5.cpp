@@ -93,8 +93,149 @@ using namespace std;
  *  - (n=3, edges = { (0,1), (0,2) }, costs = {50, 2, 3}) -> {5, {1,2}}
  */
 
+// my helper --------------------------------------------------------------------------------------------------------------
+
+/*
+just like the camera problem from class
+lights have three states
+    0. need to light
+    1. parent lights me
+    2. either me or child needs to light
+*/
+pair<int, vector<int>> light_post_helper(int curr_node, int node_state, int prev, map<int, vector<int>>& adjList, const vector<int>& costs, map<tuple<int, int, int>, pair<int, vector<int>>>& dp) {
+
+    // check memo
+    tuple<int, int, int> key = {curr_node, node_state, prev};
+    if (dp.count(key)) {
+        return dp[key];
+    }
+
+    // get my neighbors
+    vector<int> neighbors;
+    if (adjList.count(curr_node)) {
+        neighbors = adjList[curr_node];
+    }
+
+    pair<int, vector<int>> result;
+
+    if (node_state == 0) { // I need to light
+
+        int total = costs[curr_node]; // add cost to light me
+        vector<int> nodes = {curr_node};
+        for (int child : neighbors) {
+
+            if (child == prev) {
+                continue;
+            }
+
+            pair<int, vector<int>> child_result = light_post_helper(child, 1, curr_node, adjList, costs, dp);
+            total += child_result.first;
+            nodes.insert(nodes.end(), child_result.second.begin(), child_result.second.end());
+        }
+
+        result = {total, nodes};
+    }
+    else if (node_state == 1) { // 1. parent lights me
+
+        // try lighting myself
+        pair<int, vector<int>> option1 = light_post_helper(curr_node, 0, prev, adjList, costs, dp);
+
+        // I don't need to light, but my children or their parents will (stage 2)
+        int total2 = 0;
+        vector<int> nodes2;
+        for (int child : neighbors) {
+
+            if (child == prev) {
+                continue;
+            }
+
+            pair<int, vector<int>> child_result = light_post_helper(child, 2, curr_node, adjList, costs, dp);
+            total2 += child_result.first;
+            nodes2.insert(nodes2.end(), child_result.second.begin(), child_result.second.end());
+        }
+
+        // pick cheaper option
+        if (option1.first < total2) {
+            result = option1;
+        }
+        else {
+            result = {total2, nodes2};
+        }
+    }
+    else { // node state = 2, either me or child needs to light
+
+        // try lighting myself
+        pair<int, vector<int>> best = light_post_helper(curr_node, 0, prev, adjList, costs, dp);
+
+        // if I don't light, atleast 1 of my children NEED to
+        for (int lighting_this_child : neighbors) {
+
+            if (lighting_this_child == prev) {
+                continue;
+            }
+
+            int option2cost = 0;
+            vector<int> option2nodes;
+
+            // try lighting this one and don't light the others
+            pair<int, vector<int>> child_result = light_post_helper(lighting_this_child, 0, curr_node, adjList, costs, dp);
+            option2cost += child_result.first;
+            option2nodes.insert(option2nodes.end(), child_result.second.begin(), child_result.second.end());
+
+            // don't light the others
+            for (int other_child : neighbors) {
+
+                if (other_child == lighting_this_child || other_child == prev) {
+                    continue;
+                }
+
+                pair<int, vector<int>> other_result = light_post_helper(other_child, 2, curr_node, adjList, costs, dp);
+                option2cost += other_result.first;
+                option2nodes.insert(option2nodes.end(), other_result.second.begin(), other_result.second.end());
+            }
+
+            // keep cheapest option
+            if (option2cost < best.first) {
+                best = {option2cost, option2nodes};
+            }
+        }
+
+        result = best;
+    }
+
+    // save and return
+    dp[key] = result;
+    return result;
+}
+
+// ------------------------------------------------------------------------------------------------------------------------
+
+
 // Do not modify this function signature
 pair<int, vector<int>> light_post_problem(int n, const vector<Edge>& edges, const vector<int>& costs) {
+
+    // build adjacency list
+    map<int, vector<int>> adjList;
+    for (Edge edge : edges) {
+
+        if (adjList.count(edge.u) == 0) {
+            adjList[edge.u] = {};
+        }
+        if (adjList.count(edge.v) == 0) {
+            adjList[edge.v] = {};
+        }
+
+        adjList[edge.u].push_back(edge.v);
+        adjList[edge.v].push_back(edge.u);
+    }
+
+    // can start from any node in state 2 since its a tree
+    map<tuple<int, int, int>, pair<int, vector<int>>> dp;
+    pair<int, vector<int>> res = light_post_helper(0, 2, -1, adjList, costs, dp);
+
+    // sort lit nodes
+    sort(res.second.begin(), res.second.end());
+    return res;
 }
 
 /* Problem 2: Smallest Subset Sum (Dynamic Programming)

@@ -236,7 +236,7 @@ vector<int> smallest_subset_sum_helper(unsigned int index, unsigned int total_su
 
     // save and return
     return dp[key] = result;
-    
+
 }
 
 
@@ -249,25 +249,6 @@ vector<pair<unsigned int,string>> smallest_subset_sum(unsigned int n, unsigned i
     for (int i = 0; i + 1 < (int)idx.size(); i++) out.push_back(values[idx[i]]);
     return out;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Tree Optimization (Trees + Dynamic Programming)
  *

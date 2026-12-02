@@ -454,8 +454,77 @@ vector<pair<unsigned int,string>> smallest_subset_sum(unsigned int n, unsigned i
  *  between myself and my two substrees".
  *
  */
+
+// at each node, either take the budget or not, then for both of those cases, split the budget left or right in every way possible
+double tree_optimization_helper(TreeNode* curr, unsigned int remaining_budget, vector<double>& node_upgrade, map<pair<int, unsigned int>, double>& dp) {
+
+    // empty subtree
+    if (curr == nullptr) {
+        return 0;
+    }
+
+    // check memo
+    pair<int, unsigned int> key = {curr->id, remaining_budget};
+    if (dp.count(key)) {
+        return dp[key];
+    }
+
+    // TRY UPGRADING ------------------------------------------------------------
+    double yes_upgrade = numeric_limits<double>::infinity();
+    if (remaining_budget > 0) {
+
+        // make the upgrade
+        double new_delay = node_upgrade[curr->id];
+        unsigned int new_budget = remaining_budget - 1;
+
+        // try all ways of splitting budget to left and right
+        for (unsigned int i = 0; i <= new_budget; i++) {
+            unsigned int left_budget = i;
+            unsigned int right_budget = new_budget - i;
+
+            double left_cost = tree_optimization_helper(curr->left_child, left_budget, node_upgrade, dp);
+            double right_cost = tree_optimization_helper(curr->right_child, right_budget, node_upgrade, dp);
+
+            // for this arrangement of budget to left and right, cost is...
+            double total_cost = new_delay + max(left_cost, right_cost);
+            if (total_cost < yes_upgrade) {
+                yes_upgrade = total_cost;
+            }
+        }
+    }
+
+    // DON'T UPGRADE ------------------------------------------------------------
+    double no_upgrade = numeric_limits<double>::infinity();
+
+    // try all ways of splitting budget to left and right
+    for (unsigned int i = 0; i <= remaining_budget; i++) {
+        unsigned int left_budget = i;
+        unsigned int right_budget = remaining_budget - i;
+
+        double left_cost = tree_optimization_helper(curr->left_child, left_budget, node_upgrade, dp);
+        double right_cost = tree_optimization_helper(curr->right_child, right_budget, node_upgrade, dp);
+
+        // for this arrangement of budget to left and right, cost is...
+        double total_cost = curr->delay + max(left_cost, right_cost);
+        if (total_cost < no_upgrade) {
+            no_upgrade = total_cost;
+        }
+    }
+
+    // PICK CHEAPER ------------------------------------------------------------
+    double result = no_upgrade;
+    if (yes_upgrade < no_upgrade) {
+        result = yes_upgrade;
+    }
+
+    // save and return
+    dp[key] = result;
+    return result;
+}
+
 double tree_optimization(int n, TreeNode* root, vector<double>& node_upgrade, unsigned int upgrade_budget) {
-    // Your code here!
+    map<pair<int, unsigned int>, double> dp;
+    return tree_optimization_helper(root, upgrade_budget, node_upgrade, dp);
 }
 
 int main() {

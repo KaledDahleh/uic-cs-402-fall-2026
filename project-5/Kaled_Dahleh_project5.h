@@ -8,6 +8,7 @@
 #include <map>
 #include <tuple>
 #include <algorithm>
+#include <limits>
 // for my helpers ^^
 
 using namespace std;
@@ -35,6 +36,9 @@ vector<int> smallest_subset_sum_helper(unsigned int index, unsigned int total_su
 
 // for lightpost problem
 pair<int, vector<int>> light_post_helper(int curr_node, int node_state, int prev, map<int, vector<int>>& adjList, const vector<int>& costs, map<tuple<int, int, int>, pair<int, vector<int>>>& dp);
+
+// for tree optimization problem
+double tree_optimization_helper(TreeNode* curr, unsigned int remaining_budget, vector<double>& node_upgrade, map<pair<int, unsigned int>, double>& dp);
 // -----------------------------------------------------------------------------------------------------------------
 
 pair<int, vector<int>> light_post_problem(int n, const vector<Edge>& edges, const vector<int>& costs);
